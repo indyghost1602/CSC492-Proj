@@ -56,6 +56,20 @@
             fill: #ef4444;
         }
 
+        #tree-container {
+            width: 100%;
+            height: 650px;
+            background-color: white;
+            border-radius: 10px;
+            padding: 10px;
+            overflow: auto;
+        }
+
+        #tree-container svg {
+             min-width: 1200px;
+            min-height: 650px;
+        }
+
         #genre-details {
             background-color: white;
             padding: 20px;
@@ -72,6 +86,8 @@
         .message {
             color: #666;
         }
+
+
     </style>
 </head>
 
@@ -82,6 +98,8 @@
 <div id="tree-container">
     <p class="message">Loading genres...</p>
 </div>
+
+
 
 <div id="genre-details">
     <h2>Genre Information</h2>
@@ -125,21 +143,23 @@
     const root = d3.hierarchy(treeData);
 
     const treeLayout = d3.tree()
-        .size([width - 100, height - 120]);
+        .size([width - 150, height - 150]);
 
     treeLayout(root);
 
-    const svg = d3.select("#tree-container")
-        .html("")
+    const container = d3.select("#tree-container")
+        container.html("")
+
+        const svg = container
         .append("svg")
         .attr("width", width)
         .attr("height", height);
 
-    const treeGroup = svg.append("g")
-        .attr("transform", "translate(50, 50)");
+    const zoomGroup = svg.append("g")
+        .attr("transform", "translate(75, 50)");
 
     // Connecting lines
-    treeGroup.selectAll(".link")
+    zoomGroup.selectAll(".link")
         .data(root.links())
         .enter()
         .append("path")
@@ -175,6 +195,14 @@
         .style("font-size", "15px")
         .style("font-weight", "bold")
         .style("fill", "#222");
+
+    //Enable zooming and panning
+    const zoom = d3.zoom()
+        .scaleExtent([0.5, 2])
+        .on("zoom", (event) => {
+            zoomGroup.attr("transform", event.transform);
+        });
+        svg.call(zoom);
 }
 
     async function showGenreDetails(genre) {
