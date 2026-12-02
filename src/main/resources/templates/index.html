@@ -4,111 +4,230 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Music Genre Family Tree</title>
+    <title>Music Genre Tree</title>
+
+    <!-- D3.js library -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
 
     <style>
         body {
             font-family: Arial, sans-serif;
-            background-color: #f4f4f4;
             margin: 0;
-            padding: 30px;
+            padding: 20px;
+            background-color: #f4f4f4;
         }
 
         h1 {
-            color: #222;
+            text-align: center;
         }
 
-        #genre-list {
-            list-style: none;
-            padding: 0;
-            max-width: 600px;
-        }
-
-        .genre-item {
+        #tree-container {
             background-color: white;
-            margin: 12px 0;
-            padding: 18px;
-            border-radius: 8px;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            border-radius: 10px;
+            padding: 20px;
+            overflow-x: auto;
+            margin-bottom: 25px;
         }
 
-        .genre-name {
-            font-size: 22px;
+        .link {
+            fill: none;
+            stroke: #9ca3af;
+            stroke-width: 2px;
+        }
+
+        .node {
+            cursor: pointer;
+        }
+
+        .node circle {
+            fill: #4f46e5;
+            stroke: white;
+            stroke-width: 3px;
+        }
+
+        .node text {
+            pointer-events: none;
+            font-size: 15px;
             font-weight: bold;
-            color: #3f51b5;
+            cursor: pointer;
         }
 
-        .genre-description {
-            margin-top: 8px;
-            color: #555;
+        .node:hover circle {
+            fill: #ef4444;
         }
 
-        .genre-year {
-            margin-top: 8px;
-            color: #777;
-            font-size: 14px;
+        #genre-details {
+            background-color: white;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 10px;
+            max-width: 700px;
+            margin: auto;
         }
 
-        .error {
-            color: red;
+        #song-list li {
+            margin: 8px 0;
+        }
+
+        .message {
+            color: #666;
         }
     </style>
 </head>
 
 <body>
 
-<h1>Music Genres</h1>
+<h1>Music Genre Family Tree</h1>
 
-<p>Select a genre to explore its songs.</p>
+<div id="tree-container">
+    <p class="message">Loading genres...</p>
+</div>
 
-<ul id="genre-list">
-    <li>Loading genres...</li>
-</ul>
+<div id="genre-details">
+    <h2>Genre Information</h2>
+    <p id="genre-description">
+        Click a genre to view its information and songs.
+    </p>
+
+    <h3>Top Songs</h3>
+    <ol id="song-list"></ol>
+</div>
 
 <script>
-    async function loadGenres() {
-        const genreList = document.getElementById("genre-list");
-
+    async function loadGenreTree() {
         try {
             const response = await fetch("/api/genres");
 
             if (!response.ok) {
-                throw new Error("Could not load genres");
+                throw new Error("Unable to load genres");
             }
 
             const genres = await response.json();
 
-            genreList.replaceChildren();
-
-            genres.forEach(function (genre) {
-                const listItem = document.createElement("li");
-                listItem.className = "genre-item";
-
-                const name = document.createElement("div");
-                name.className = "genre-name";
-                name.textContent = genre.name;
-
-                const description = document.createElement("div");
-                description.className = "genre-description";
-                description.textContent = genre.description;
-
-                const year = document.createElement("div");
-                year.className = "genre-year";
-                year.textContent = `Origin: ${genre.originYear}`;
-
-                listItem.append(name, description, year);
-
-                genreList.appendChild(listItem);
-            });
+            createTree(genres);
         } catch (error) {
-            const errorItem = document.createElement("li");
-            errorItem.className = "error";
-            errorItem.textContent = `Error loading genres: ${error.message}`;
-            genreList.replaceChildren(errorItem);
+            const message = document.createElement("p");
+            message.className = "message";
+            message.textContent = error.message;
+            document.getElementById("tree-container").replaceChildren(message);
         }
     }
 
-    loadGenres();
+   function createTree(genres) {
+    const treeData = {
+        name: "Music",
+        children: genres
+    };
+
+    const width = 1200;
+    const height = 600;
+
+    const root = d3.hierarchy(treeData);
+
+    const treeLayout = d3.tree()
+        .size([width - 100, height - 120]);
+
+    treeLayout(root);
+
+    const svg = d3.select("#tree-container")
+        .html("")
+        .append("svg")
+        .attr("width", width)
+        .attr("height", height);
+
+    const treeGroup = svg.append("g")
+        .attr("transform", "translate(50, 50)");
+
+    // Connecting lines
+    treeGroup.selectAll(".link")
+        .data(root.links())
+        .enter()
+        .append("path")
+        .attr("class", "link")
+        .attr("d", d3.linkVertical()
+            .x(d => d.x)
+            .y(d => d.y)
+        );
+
+    // Nodes
+    const nodes = treeGroup.selectAll(".node")
+        .data(root.descendants())
+        .enter()
+        .append("g")
+        .attr("class", "node")
+        .attr("transform", d => `translate(${d.x}, ${d.y})`)
+        .on("click", function(event, d) {
+            if (d.data.id) {
+                showGenreDetails(d.data);
+            }
+        });
+
+    // Node circles
+    nodes.append("circle")
+        .attr("r", d => d.data.id ? 22 : 28)
+        .attr("fill", d => d.data.id ? "#4f46e5" : "#111827");
+
+    // Genre names
+    nodes.append("text")
+        .attr("text-anchor", "middle")
+        .attr("dy", d => d.children ? "-35" : "42")
+        .text(d => d.data.name)
+        .style("font-size", "15px")
+        .style("font-weight", "bold")
+        .style("fill", "#222");
+}
+
+    async function showGenreDetails(genre) {
+        const genreDescription = document.getElementById("genre-description");
+        const genreName = document.createElement("strong");
+        genreName.textContent = genre.name;
+        genreDescription.replaceChildren(
+            genreName,
+            document.createElement("br"),
+            document.createTextNode(genre.description),
+            document.createElement("br"),
+            document.createTextNode(`Origin year: ${genre.originYear}`)
+        );
+
+        const songList = document.getElementById("song-list");
+        const loadingItem = document.createElement("li");
+        loadingItem.textContent = "Loading songs...";
+        songList.replaceChildren(loadingItem);
+
+        try {
+            const response = await fetch(`/api/genres/${genre.id}/songs`);
+
+            if (!response.ok) {
+                throw new Error("Unable to load songs");
+            }
+
+            const songs = await response.json();
+
+            songList.replaceChildren();
+
+            if (songs.length === 0) {
+                const emptyItem = document.createElement("li");
+                emptyItem.textContent = "No songs found.";
+                songList.appendChild(emptyItem);
+                return;
+            }
+
+            songs.forEach(song => {
+                const listItem = document.createElement("li");
+
+                listItem.textContent =
+                    `${song.title} — ${song.artist} (${song.releaseYear})`;
+
+                songList.appendChild(listItem);
+            });
+        } catch (error) {
+            const errorItem = document.createElement("li");
+            errorItem.textContent = error.message;
+            songList.replaceChildren(errorItem);
+        }
+    }
+
+    loadGenreTree();
 </script>
 
 </body>
