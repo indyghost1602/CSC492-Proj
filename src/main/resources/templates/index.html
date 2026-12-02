@@ -3,15 +3,113 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Music Genre Family Tree</title>
-</head>
-<body>
-    <h1>Music Genre Family Tree</h1>
-    <p>Select a genre to explore its history and top songs.</p>
 
-    <button>Rock</button>
-    <button>Jazz</button>
-    <button>Hip-Hop</button>
-    <button>Electronic</button>
+    <title>Music Genre Family Tree</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #222;
+        }
+
+        #genre-list {
+            list-style: none;
+            padding: 0;
+            max-width: 600px;
+        }
+
+        .genre-item {
+            background-color: white;
+            margin: 12px 0;
+            padding: 18px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        .genre-name {
+            font-size: 22px;
+            font-weight: bold;
+            color: #3f51b5;
+        }
+
+        .genre-description {
+            margin-top: 8px;
+            color: #555;
+        }
+
+        .genre-year {
+            margin-top: 8px;
+            color: #777;
+            font-size: 14px;
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Music Genres</h1>
+
+<p>Select a genre to explore its songs.</p>
+
+<ul id="genre-list">
+    <li>Loading genres...</li>
+</ul>
+
+<script>
+    async function loadGenres() {
+        const genreList = document.getElementById("genre-list");
+
+        try {
+            const response = await fetch("/api/genres");
+
+            if (!response.ok) {
+                throw new Error("Could not load genres");
+            }
+
+            const genres = await response.json();
+
+            genreList.replaceChildren();
+
+            genres.forEach(function (genre) {
+                const listItem = document.createElement("li");
+                listItem.className = "genre-item";
+
+                const name = document.createElement("div");
+                name.className = "genre-name";
+                name.textContent = genre.name;
+
+                const description = document.createElement("div");
+                description.className = "genre-description";
+                description.textContent = genre.description;
+
+                const year = document.createElement("div");
+                year.className = "genre-year";
+                year.textContent = `Origin: ${genre.originYear}`;
+
+                listItem.append(name, description, year);
+
+                genreList.appendChild(listItem);
+            });
+        } catch (error) {
+            const errorItem = document.createElement("li");
+            errorItem.className = "error";
+            errorItem.textContent = `Error loading genres: ${error.message}`;
+            genreList.replaceChildren(errorItem);
+        }
+    }
+
+    loadGenres();
+</script>
+
 </body>
 </html>
