@@ -43,6 +43,22 @@
             fill: #4f46e5;
             stroke: white;
             stroke-width: 3px;
+            transition: fill 0.3s, opacity 0.3s;
+        }
+
+        .highlighted-node circle {
+             fill: #ef4444;
+             stroke: #111827;
+             stroke-width: 4px;
+        }
+
+        .dimmed-node {
+            opacity: 0.25;
+        }
+
+        .highlighted-link {
+            stroke: #ef4444;
+            stroke-width: 4px;
         }
 
         .node text {
@@ -99,7 +115,23 @@
     <p class="message">Loading genres...</p>
 </div>
 
+<div id="genre-description">
+    Click a genre to see its information.
+</div>
 
+<div id="genre-details">
+    <h2 id="selected-genre">Select a genre </h2>
+
+    <p id="genre-description">
+        Click a genre to view its information and songs.
+    </p>
+
+    <p id="genre-origin-year"></p>
+</div>
+
+<h3>Top Songs</h3>
+
+<ol id="song-list"></ol>
 
 <div id="genre-details">
     <h2>Genre Information</h2>
@@ -133,9 +165,100 @@
 
    function createTree(genres) {
     const treeData = {
-        name: "Music",
-        children: genres
-    };
+    name: "Music",
+    children: [
+        {
+            name: "Pop",
+            children: [
+                { name: "Dance Pop" },
+                { name: "Electropop" }
+            ]
+        },
+        
+        {
+            name: "Hip Hop",
+            children: [
+                { name: "Trap" },
+                { name: "Boom Bap" }
+            ]
+        },
+
+        {
+            name: "Jazz",
+            children: [
+                { name: "Bebop" },
+                { name: "Swing" }
+            ]
+        },
+
+        {
+            name: "Classical",
+            children: [
+                { name: "Baroque" },
+                { name: "Romantic" }
+            ]
+        },
+
+        {
+            name: "Reggae",
+            children: [
+                { name: "Roots Reggae" },
+                { name: "Dub" }
+            ]
+        },
+
+        {
+            name: "R&B and Soul",
+            children: [
+                { name: "Contemporary R&B" },
+                { name: "Neo Soul" }
+            ]
+        },
+
+        {
+            name: "Latin",
+            children: [
+                { name: "Salsa" },
+                { name: "Reggaeton" }
+            ]
+        },
+
+        {
+            name: "Country",
+            children: [
+                { name: "Contemporary Country" },
+                { name: "Bluegrass" }
+            ]
+        },
+
+        {
+            name: "Blues",
+            children: [
+                {
+                    name: "Rock",
+                    children: [
+                        { name: "Alternative Rock" },
+                        { name: "Heavy Metal" }
+                    ]
+                }
+            ]
+        },
+        {
+            name: "Folk and Americana",
+            children: [
+                { name: "Country" },
+                { name: "Bluegrass" }
+            ]
+        },
+        {
+            name: "Electronic",
+            children: [
+                { name: "House" },
+                { name: "Techno" }
+            ]
+        }
+    ]
+};
 
     const width = 1200;
     const height = 600;
@@ -170,17 +293,45 @@
         );
 
     // Nodes
-    const nodes = treeGroup.selectAll(".node")
+    const nodes = zoomGroup.selectAll(".node")
         .data(root.descendants())
         .enter()
         .append("g")
         .attr("class", "node")
         .attr("transform", d => `translate(${d.x}, ${d.y})`)
+        .style("cursor", d => d.data.id ? "pointer" : "default")
         .on("click", function(event, d) {
-            if (d.data.id) {
-                showGenreDetails(d.data);
-            }
-        });
+        // Prevent the Music root node from being selected
+        if (!d.data.id) {
+            return;
+        }
+
+        highlightGenreBranch(d);
+        showGenreDetails(d.data);
+    });
+    
+function highlightGenreBranch(selectedNode) {
+    // Include the selected node, its parents, and its children
+    const relatedNodes = new Set([
+        ...selectedNode.ancestors(),
+        ...selectedNode.descendants()
+    ]);
+
+    // Highlight related nodes
+    d3.selectAll(".node")
+        .classed("highlighted-node", d => relatedNodes.has(d));
+
+    // Dim unrelated nodes
+    d3.selectAll(".node")
+        .classed("dimmed-node", d => !relatedNodes.has(d));
+
+    // Highlight connecting lines in the selected branch
+    d3.selectAll(".link")
+        .classed("highlighted-link", link =>
+            relatedNodes.has(link.source) &&
+            relatedNodes.has(link.target)
+        );
+}
 
     // Node circles
     nodes.append("circle")
@@ -205,56 +356,50 @@
         svg.call(zoom);
 }
 
-    async function showGenreDetails(genre) {
-        const genreDescription = document.getElementById("genre-description");
-        const genreName = document.createElement("strong");
-        genreName.textContent = genre.name;
-        genreDescription.replaceChildren(
-            genreName,
-            document.createElement("br"),
-            document.createTextNode(genre.description),
-            document.createElement("br"),
-            document.createTextNode(`Origin year: ${genre.originYear}`)
-        );
+//async function shwGenreDetails(genre)
+   async function showGenreDetails(genre) {
+    const description = document.getElementById("genre-description");
+    const songList = document.getElementById("song-list");
 
-        const songList = document.getElementById("song-list");
-        const loadingItem = document.createElement("li");
-        loadingItem.textContent = "Loading songs...";
-        songList.replaceChildren(loadingItem);
+    description.innerHTML = `
+        <strong>${genre.name}</strong><br>
+        ${genre.description}<br>
+        Origin year: ${genre.originYear}
+    `;
 
-        try {
-            const response = await fetch(`/api/genres/${genre.id}/songs`);
+    songList.innerHTML = "<li>Loading songs...</li>";
 
-            if (!response.ok) {
-                throw new Error("Unable to load songs");
-            }
+    try {
+        const response = await fetch(`/api/genres/${genre.id}/songs`);
 
-            const songs = await response.json();
-
-            songList.replaceChildren();
-
-            if (songs.length === 0) {
-                const emptyItem = document.createElement("li");
-                emptyItem.textContent = "No songs found.";
-                songList.appendChild(emptyItem);
-                return;
-            }
-
-            songs.forEach(song => {
-                const listItem = document.createElement("li");
-
-                listItem.textContent =
-                    `${song.title} — ${song.artist} (${song.releaseYear})`;
-
-                songList.appendChild(listItem);
-            });
-        } catch (error) {
-            const errorItem = document.createElement("li");
-            errorItem.textContent = error.message;
-            songList.replaceChildren(errorItem);
+        if (!response.ok) {
+            throw new Error("Unable to load songs");
         }
-    }
 
+        const songs = await response.json();
+
+        songList.innerHTML = "";
+
+        if (songs.length === 0) {
+            songList.innerHTML = "<li>No songs found for this genre.</li>";
+            return;
+        }
+
+        songs.forEach(song => {
+            const listItem = document.createElement("li");
+
+            listItem.textContent =
+                `${song.title} — ${song.artist} (${song.releaseYear})`;
+
+            songList.appendChild(listItem);
+        });
+
+    } catch (error) {
+        songList.innerHTML = `
+            <li>Error loading songs: ${error.message}</li>
+        `;
+    }
+}
     loadGenreTree();
 </script>
 
