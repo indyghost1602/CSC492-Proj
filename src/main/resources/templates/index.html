@@ -127,11 +127,14 @@
     </p>
 
     <p id="genre-origin-year"></p>
+
+
+    <h3>Top Songs</h3>
+
+    <ol id="song-list"></ol>
+    <li>Select a genre to load its songs</li>
+    </ol>
 </div>
-
-<h3>Top Songs</h3>
-
-<ol id="song-list"></ol>
 
 <div id="genre-details">
     <h2>Genre Information</h2>
@@ -139,7 +142,7 @@
         Click a genre to view its information and songs.
     </p>
 
-    <h3>Top Songs</h3>
+    <h3>Top 10 Songs</h3>
     <ol id="song-list"></ol>
 </div>
 
@@ -306,6 +309,10 @@
             return;
         }
 
+        d3.selectAll(".node").classed("highlighted-node", false);
+
+        d3.select(this).classed("highlighted-node", true);
+
         highlightGenreBranch(d);
         showGenreDetails(d.data);
     });
@@ -357,20 +364,24 @@ function highlightGenreBranch(selectedNode) {
 }
 
 //async function shwGenreDetails(genre)
-   async function showGenreDetails(genre) {
-    const description = document.getElementById("genre-description");
-    const songList = document.getElementById("song-list");
+async function showGenreDetails(genre) {
+    document.getElementById("selected-genre").textContent =
+        genre.name;
 
-    description.innerHTML = `
-        <strong>${genre.name}</strong><br>
-        ${genre.description}<br>
-        Origin year: ${genre.originYear}
-    `;
+    document.getElementById("genre-description").textContent =
+        genre.description || "No description available.";
+
+    document.getElementById("genre-origin-year").textContent =
+        `Origin year: ${genre.originYear || "Unknown"}`;
+
+    const songList = document.getElementById("song-list");
 
     songList.innerHTML = "<li>Loading songs...</li>";
 
     try {
-        const response = await fetch(`/api/genres/${genre.id}/songs`);
+        const response = await fetch(
+            `/api/genres/${genre.id}/songs`
+        );
 
         if (!response.ok) {
             throw new Error("Unable to load songs");
@@ -381,11 +392,12 @@ function highlightGenreBranch(selectedNode) {
         songList.innerHTML = "";
 
         if (songs.length === 0) {
-            songList.innerHTML = "<li>No songs found for this genre.</li>";
+            songList.innerHTML =
+                "<li>No songs found for this genre.</li>";
             return;
         }
 
-        songs.forEach(song => {
+        songs.slice(0, 10).forEach(song => {
             const listItem = document.createElement("li");
 
             listItem.textContent =
@@ -395,9 +407,8 @@ function highlightGenreBranch(selectedNode) {
         });
 
     } catch (error) {
-        songList.innerHTML = `
-            <li>Error loading songs: ${error.message}</li>
-        `;
+        songList.innerHTML =
+            `<li>${error.message}</li>`;
     }
 }
     loadGenreTree();
