@@ -1,9 +1,10 @@
 package com.example.genre_tree.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 public class Genre {
@@ -16,10 +17,24 @@ public class Genre {
     private String description;
     private Integer originYear;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "parent_id")
+    @JsonIgnore
+    private Genre parent;
+
+    @OneToMany(mappedBy = "parent")
+    @OrderBy("name ASC")
+    @JsonIgnore
+    private List<Genre> children = new ArrayList<>();
+
     public Genre() {
     }
 
-    public Genre(String name, String description, Integer originYear) {
+    public Genre(
+            String name,
+            String description,
+            Integer originYear) {
+
         this.name = name;
         this.description = description;
         this.originYear = originYear;
@@ -51,5 +66,21 @@ public class Genre {
 
     public void setOriginYear(Integer originYear) {
         this.originYear = originYear;
+    }
+
+    public Genre getParent() {
+        return parent;
+    }
+
+    public void setParent(Genre parent) {
+        this.parent = parent;
+    }
+
+    public List<Genre> getChildren() {
+        return children;
+    }
+
+    public void setChildren(List<Genre> children) {
+        this.children = children;
     }
 }

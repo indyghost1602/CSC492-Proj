@@ -22,102 +22,159 @@ public class DataLoader {
                 return;
             }
 
-            Genre rock = genreRepository.save(
-                    new Genre(
-                            "Rock",
-                            "A guitar-based genre that developed from blues and rhythm and blues.",
-                            1950
-                    )
-            );
+            Genre music = createGenre(
+        genreRepository,
+        "Music",
+        "The collection of organized sound and musical traditions.",
+        1000,
+        null
+);
+//parent genres
+Genre blues = createGenre(
+        genreRepository,
+        "Blues",
+        "A genre known for blue notes, expressive vocals, and improvisation.",
+        1870,
+        music
+);
 
-            Genre jazz = genreRepository.save(
-                    new Genre(
-                            "Jazz",
-                            "A genre known for improvisation, swing, and complex harmonies.",
-                            1910
-                    )
-            );
+Genre folkAmericana = createGenre(
+        genreRepository,
+        "FolkandAmericana",
+        "Music based on folk traditions and American roots music.",
+        1920,
+        music
+);
 
-            Genre hipHop = genreRepository.save(
-                    new Genre(
-                            "Hip-Hop",
-                            "A genre built around rhythm, rap, sampling, and DJ culture.",
-                            1970
-                    )
-            );
+Genre classical = createGenre(
+        genreRepository,
+        "Classical",
+        "Art music based on orchestral and compositional traditions.",
+        1750,
+        music
+);
 
-            Genre electronic = genreRepository.save(
-                    new Genre(
-                            "Electronic",
-                            "Music created primarily with synthesizers, computers, and electronic instruments.",
-                            1970
-                    )
-            );
+Genre jazz = createGenre(
+        genreRepository,
+        "Jazz",
+        "A genre known for improvisation, swing, and complex harmonies.",
+        1910,
+        blues
+);
 
-            Genre pop = genreRepository.save(
-                    new Genre(
-                            "Pop",
-                            "Popular music designed for a wide audience with memorable melodies.",
-                            1950
-                    )
-            );
+Genre country = createGenre(
+        genreRepository,
+        "Country",
+        "Music influenced by folk, blues, and Appalachian traditions.",
+        1920,
+        folkAmericana
+);
 
-             Genre rbandsoul = genreRepository.save(
-                    new Genre(
-                            "R&B and Soul",
-                            "A genre that combines rhythm and blues with soul music, emphasizing vocal performance.",
-                            1940
-                    )
-            );
+Genre reggae = createGenre(
+        genreRepository,
+        "Reggae",
+        "Jamaican music known for offbeat rhythms and strong bass lines.",
+        1960,
+        blues
+);
 
-             Genre country = genreRepository.save(
-                    new Genre(
-                            "Country",
-                            "A genre characterized by storytelling and simple, relatable themes.",
-                            1920
-                    )
-            );
+Genre rbandsoul = createGenre(
+        genreRepository,
+        "R&B and Soul",
+        "Music combining rhythm, blues, gospel, and expressive vocals.",
+        1940,
+        blues
+);
 
-             Genre classical = genreRepository.save(
-                    new Genre(
-                            "Classical",
-                            "A genre characterized by its complexity and use of traditional musical forms.",
-                            1750
-                    )
-            );
+Genre rock = createGenre(
+        genreRepository,
+        "Rock",
+        "Guitar-based music influenced by blues and rhythm and blues.",
+        1950,
+        blues
+);
 
-             Genre blues = genreRepository.save(
-                    new Genre(
-                            "Blues",
-                            "A genre characterized by its use of blue notes and a strong emphasis on rhythm and improvisation.",
-                            1870
+Genre latin = createGenre(
+        genreRepository,
+        "Latin",
+        "Music influenced by Latin American rhythms and traditions.",
+        1940,
+        folkAmericana
+);
 
-                    )
-            );
+Genre pop = createGenre(
+        genreRepository,
+        "Pop",
+        "Popular music with memorable melodies and broad appeal.",
+        1950,
+        rbandsoul
+);
 
-             Genre folkamericana = genreRepository.save(
-                    new Genre(
-                            "Folk and Americana",
-                            "A genre that blends traditional folk music with American cultural elements.",
-                            1920
-                    )
-            );
+Genre hipHop = createGenre(
+        genreRepository,
+        "Hip-Hop",
+        "Music based on rhythm, rap, sampling, and DJ culture.",
+        1970,
+        rbandsoul
+);
 
-             Genre latin = genreRepository.save(
-                    new Genre(
-                            "Latin",
-                            "A genre characterized by its rhythmic patterns and cultural influences.",
-                            1940
-                    )
-            );
+Genre electronic = createGenre(
+        genreRepository,
+        "Electronic",
+        "Music created primarily with electronic instruments and computers.",
+        1970,
+        pop
+);
 
-             Genre reggae = genreRepository.save(
-                    new Genre(
-                            "Reggae",
-                            "A genre characterized by its laid-back rhythm and social consciousness.",
-                            1960
-                    )
-            );
+//child genres
+Genre alternativeRock = createGenre(
+        genreRepository,
+        "Alternative Rock",
+        "Rock music with nontraditional or independent influences.",
+        1980,
+        rock
+);
+
+Genre heavyMetal = createGenre(
+        genreRepository,
+        "Heavy Metal",
+        "Rock music characterized by heavy guitar riffs and amplified sound.",
+        1970,
+        rock
+);
+
+Genre bebop = createGenre(
+        genreRepository,
+        "Bebop",
+        "A fast and complex style of jazz.",
+        1940,
+        jazz
+);
+
+Genre swing = createGenre(
+        genreRepository,
+        "Swing",
+        "Jazz music with a strong rhythmic swing feel.",
+        1930,
+        jazz
+);
+
+Genre house = createGenre(
+        genreRepository,
+        "House",
+        "Electronic dance music built around a steady four-on-the-floor beat.",
+        1980,
+        electronic
+);
+
+Genre techno = createGenre(
+        genreRepository,
+        "Techno",
+        "Electronic dance music based on repetitive synthesized rhythms.",
+        1980,
+        electronic
+);
+
 
             addSong(songRepository, "Bohemian Rhapsody", "Queen", 1, 1975, rock);
             addSong(songRepository, "Stairway to Heaven", "Led Zeppelin", 2, 1971, rock);
@@ -207,16 +264,16 @@ public class DataLoader {
             addSong(songRepository, "Ride of the Valkyries", "Richard Wagner", 9, 1856, classical);
             addSong(songRepository, "1812 Overture", "Pyotr Ilyich Tchaikovsky", 10, 1880, classical);
 
-            addSong(songRepository, "This Land Is Your Land", "Woody Guthrie", 1, 1940, folkamericana);
-            addSong(songRepository, "Blowin' in the Wind", "Bob Dylan", 2, 1963, folkamericana);
-            addSong(songRepository, "The Times They Are A-Changin'", "Bob Dylan", 3, 1964, folkamericana);
-            addSong(songRepository, "Me and Bobbie McGee", "Kris Kristofferson", 4, 1969, folkamericana);
-            addSong(songRepository, "Angel from Montgomery", "John Prine", 5, 1971, folkamericana);
-            addSong(songRepository, "Take Me Home, Country Roads", "John Denver", 6, 1971, folkamericana);
-            addSong(songRepository, "The Weight", "The Band", 7, 1968, folkamericana);
-            addSong(songRepository, "City of New Orleans", "Steve Goodman", 8, 1971, folkamericana);
-            addSong(songRepository, "Coat of Many Colors", "Dolly Parton", 9, 1971, folkamericana);
-            addSong(songRepository, "If I Had a Hammer", "Pete Seeger", 10, 1949, folkamericana);
+            addSong(songRepository, "This Land Is Your Land", "Woody Guthrie", 1, 1940, folkAmericana);
+            addSong(songRepository, "Blowin' in the Wind", "Bob Dylan", 2, 1963,folkAmericana);
+            addSong(songRepository, "The Times They Are A-Changin'", "Bob Dylan", 3, 1964, folkAmericana);
+            addSong(songRepository, "Me and Bobbie McGee", "Kris Kristofferson", 4, 1969, folkAmericana);
+            addSong(songRepository, "Angel from Montgomery", "John Prine", 5, 1971, folkAmericana);
+            addSong(songRepository, "Take Me Home, Country Roads", "John Denver", 6, 1971, folkAmericana);
+            addSong(songRepository, "The Weight", "The Band", 7, 1968, folkAmericana);
+            addSong(songRepository, "City of New Orleans", "Steve Goodman", 8, 1971, folkAmericana);
+            addSong(songRepository, "Coat of Many Colors", "Dolly Parton", 9, 1971, folkAmericana);
+            addSong(songRepository, "If I Had a Hammer", "Pete Seeger", 10, 1949, folkAmericana);
 
         addSong(songRepository, "Besame Mucho", "Consuelo Velazquez", 1, 1940, latin);
         addSong(songRepository, "La Bamba", "Ritchie Valens", 2, 1958, latin);
@@ -265,4 +322,23 @@ public class DataLoader {
                 new Song(title, artist, ranking, releaseYear, genre)
         );
     }
+
+        private Genre createGenre(
+         GenreRepository genreRepository,
+         String name,
+         String description,
+         int originYear,
+         Genre parent) {
+
+         Genre genre = new Genre(
+            name,
+            description,
+            originYear
+    );
+
+    genre.setParent(parent);
+
+    return genreRepository.save(genre);
+}
+
 }

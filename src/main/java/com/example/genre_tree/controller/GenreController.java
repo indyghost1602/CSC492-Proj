@@ -5,6 +5,8 @@ import com.example.genre_tree.repository.GenreRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import com.example.genre_tree.model.GenreTreeNode;
+import java.util.Comparator;
 
 import java.util.List;
 
@@ -58,5 +60,19 @@ public class GenreController {
     public void deleteGenre(@PathVariable Long id) {
         Genre genre = getGenreById(id);
         genreRepository.delete(genre);
+     }
+
+    @GetMapping("/tree")
+    public GenreTreeNode getGenreTree() {
+    Genre root = genreRepository.findByParentIsNullOrderByNameAsc()
+            .stream()
+            .filter(genre -> genre.getName().equals("Music"))
+            .findFirst()
+            .orElseThrow(() -> new RuntimeException(
+                    "Music root genre was not found"
+            ));
+
+            return GenreTreeNode.from(root);
     }
+
 }
