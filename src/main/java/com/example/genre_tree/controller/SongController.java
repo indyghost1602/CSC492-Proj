@@ -34,7 +34,7 @@ public class SongController {
                         "Genre not found"
                 ));
 
-        return songRepository.findByGenreOrderByRankingAsc(genre);
+        return songRepository.findTop10ByGenreOrderByRankingAsc(genre);
     }
 
     @GetMapping("/songs")

@@ -17,8 +17,7 @@ public class DataLoader {
             SongRepository songRepository) {
 
         return args -> {
-            // Prevent duplicate data every time the application restarts
-            if (genreRepository.count() > 0) {
+            if (genreRepository.count() > 0 && songRepository.count() > 0) {
                 return;
             }
 
@@ -470,12 +469,10 @@ createChildWithSongs(genreRepository, songRepository,
             int originYear,
             Genre parent) {
 
-        Genre genre = new Genre(
-                name,
-                description,
-                originYear
-        );
-
+        Genre genre = genreRepository.findByName(name)
+                .orElseGet(() -> new Genre(name, description, originYear));
+        genre.setDescription(description);
+        genre.setOriginYear(originYear);
         genre.setParent(parent);
 
         return genreRepository.save(genre);
