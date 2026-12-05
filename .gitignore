@@ -29,5 +29,15 @@ build/
 !**/src/main/**/build/
 !**/src/test/**/build/
 
+### LaTeX ###
+/report/*.aux
+/report/*.fdb_latexmk
+/report/*.fls
+/report/*.log
+/report/*.out
+/report/*.pdf
+/report/*.synctex.gz
+/report/*.toc
+
 ### VS Code ###
 .vscode/
