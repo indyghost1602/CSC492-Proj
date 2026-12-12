@@ -1,12 +1,21 @@
-%% Music Genre Family Tree project thesis
-%% Based on the Generic Computer Science Thesis Template
-%% Edit preamble/thesis-details.tex with your personal information.
+ %% Music Genre Family Tree project thesis
 
-\documentclass[]{report}
+\documentclass[12pt]{report}
+\usepackage[letterpaper,margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{setspace}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
 
 \title{Genre Trees Project}
 
 \begin{document}
+\singlespacing
+\tableofcontents
+\clearpage
 
 \begin{titlepage}
 
@@ -37,7 +46,7 @@ The system was implemented using Java and Spring Boot for the backend, Spring Da
 \chapter{Introduction}
 
 \section{Background}
-Music genres are often described as a family tree because genres develop through influence, experimentation, and combinations of earlier styles. A user interested in rock, for example, may also want to understand its relationship to blues and its later subgenres such as alternative rock, heavy metal, and punk rock. Traditional lists do not communicate these relationships very effectively.
+Music genres are often described as a family tree because genres develop through influence, experimentation, and combinations of earlier styles. Genre labels are useful, but they are not perfectly rigid categories: musical works can share characteristics across several genres, and genre boundaries change over time \cite{tzanetakis2002,correa2010,oramas2017}. A user interested in rock, for example, may also want to understand its relationship to blues and its later subgenres such as alternative rock, heavy metal, and punk rock. Traditional lists do not communicate these relationships very effectively.
 
 The Music Genre Family Tree project addresses this problem by presenting genre information visually. Instead of requiring users to read a long list, the application displays genres as nodes in an interactive hierarchy. Lines between nodes show the relationship between a parent genre and its child genres.
 
@@ -61,13 +70,44 @@ The main objectives are:
 \section{Scope}
 The current application focuses on genre exploration and manually curated song data. It does not include user accounts, playlists, music streaming, or automatic ranking updates. The current version also does not provide direct audio playback. These limitations keep the project focused on visualization, database design, REST communication, and user interaction.
 
+
+\chapter{Research Context and Genre Relationships}
+
+\section{Why Genre Relationships Matter}
+Music genres are not only labels attached to songs. They are ways of organizing musical characteristics, historical movements, artist communities, industries, and listener expectations. A genre label can help a listener decide what to explore next, but the label can also hide relationships. Rock, blues, rhythm and blues, soul, country, jazz, reggae, hip-hop, and electronic music have overlapping histories and influences. A list of labels does not show this structure clearly.
+
+The Music Genre Family Tree treats a genre as a navigational object. A user can begin with the broad Music node, move through parent categories, and select a more specific subgenre. The visual line between nodes communicates that the application has chosen a relationship between the categories. It does not claim that all music history can be reduced to one tree. Instead, the tree is a readable first model that can later be compared with graphs, multi-label systems, or network visualizations.
+
+\section{Genre Taxonomies}
+Ogihara and Li argue that hierarchical taxonomies can encode dependence between genres and can improve classification and browsing \cite{ogihara2005}. This is directly relevant to the project because the application stores a parent reference in the Genre entity and converts the resulting structure into a nested response. The tree therefore represents more than a list of records: it represents a set of relationships that can guide navigation.
+
+The taxonomy is still a design decision. Different databases, music communities, and scholars may place a genre under different parents. Hennequin, Royo-Letelier, and Moussallam show that genre tags may be duplicated, ambiguous, translated, or organized into alternative hierarchies \cite{hennequin2018}. For this reason, the project should document the origin of each relationship in a future version. A relationship could include a source, a confidence value, or a note explaining whether it represents historical influence, sound similarity, marketing classification, or a convenient browsing category.
+
+\section{Multi-label and Overlapping Genres}
+Corrêa, Saito, and Costa explain that there is no single definitive taxonomy and that a musical work can be associated with multiple genres \cite{correa2010}. Oramas and colleagues make a similar point through multi-label classification using audio, text, and images. Their dataset assigns fine-grained labels to albums and treats categories as non-mutually-exclusive \cite{oramas2017}. These studies identify an important limitation of the current database model: each Song currently belongs to one Genre.
+
+The one-genre relationship is appropriate for a first prototype because it keeps the API and user interface simple. It also makes the selected genre and top-song table easy to understand. However, it can make a complex musical relationship appear more certain than it is. A future schema could introduce a join table such as SongGenre, allowing one song to connect to multiple genres. The user interface could display a primary category while also showing related categories or alternate paths.
+
+\section{Genres as Networks}
+Network research provides another way to understand relationships. Vlegels and Lievens use a two-mode network of people and artists to study clusters of music preferences. Their findings suggest that listeners combine specific artists and styles across conventional genre boundaries \cite{vlegels2017}. Coscia studies music as a network involving bands, genres, time periods, and regions, showing how genre attributes can concentrate or spread through a cultural network \cite{coscia2024}. Xu, Lomi, and Stadtfeld further show that genre boundaries can change when social ties are considered together with music preferences \cite{xu2025}.
+
+These findings do not invalidate the family tree. They clarify its purpose. The tree is an overview and navigation device. A network would be better for showing collaboration, shared artists, geographic connections, or multiple influences. The project can therefore be extended in stages: first make the hierarchy reliable and understandable, then add optional relationship layers when the data and user tasks justify them.
+
+\section{Music Information Retrieval and Datasets}
+Tzanetakis and Cook describe automatic genre classification using characteristics such as instrumentation, rhythm, and harmony \cite{tzanetakis2002}. Their work connects the project to music-information retrieval, even though the current application does not classify audio automatically. The application uses curated metadata and ranking values, but the same interface could eventually display evidence derived from audio features.
+
+Defferrard and colleagues introduce FMA, a large dataset containing audio, artists, genres, tags, and metadata \cite{defferrard2017}. FMA could support a future evaluation of the project's scalability and taxonomy. Instead of using only manually entered examples, the project could compare genre labels, calculate similarity, and test whether the tree remains usable when the number of genres and songs increases.
+
+\section{Implications for This Project}
+The literature supports three design conclusions. First, a hierarchy is a reasonable starting point because it can make broad-to-specific relationships visible. Second, the hierarchy should be presented as a selected model because genre labels overlap and change. Third, future work should allow multiple labels or network relationships when the project expands beyond a small curated dataset. These conclusions are reflected in the implementation, the limitations, and the evaluation plan.
+
 \chapter{Related Work}
 
 \section{Music Information Systems}
-Music information systems commonly organize data by artist, album, song, genre, popularity, and release date. Many existing services present music through search results or recommendation lists. The Music Genre Family Tree takes a different approach by emphasizing the relationships between genres and using a visual hierarchy as the primary navigation method.
+Music information systems commonly organize data by artist, album, song, genre, popularity, and release date. Research on music taste shows that listeners often combine artists and preferences across genre boundaries rather than selecting isolated categories \cite{vlegels2017}. The FMA dataset also demonstrates how genre, artist, audio, and metadata can be combined for music-information-retrieval tasks \cite{defferrard2017}. Many existing services present music through search results or recommendation lists. The Music Genre Family Tree takes a different approach by emphasizing the relationships between genres and using a visual hierarchy as the primary navigation method.
 
 \section{Hierarchical Data Visualization}
-D3.js is designed for creating data-driven visualizations in web browsers. Its hierarchy and tree layout functions are suitable for this project because the genre data naturally forms a tree. Each database object is converted into a node, and each parent-child relationship becomes a connecting link.
+D3.js is designed for creating data-driven visualizations in web browsers. Its hierarchy and tree layout functions are suitable for this project because the genre data naturally forms a tree. Research on hierarchical genre classification argues that taxonomies can encode dependencies between genres and improve browsing or classification \cite{ogihara2005}. However, genre-tag research also shows that labels may be duplicated, ambiguous, or organized into different hierarchies \cite{hennequin2018}. Each database object is converted into a node, and each parent-child relationship becomes a connecting link.
 
 \section{Web Application Architecture}
 The project follows a client-server architecture. The browser is responsible for displaying the tree and responding to user interaction. The Java Spring Boot server provides REST endpoints and communicates with the H2 database. This separation allows the frontend visualization to change without requiring the database logic to be rewritten.
@@ -98,6 +138,50 @@ The project follows a client-server architecture. The browser is responsible for
     \item The database design should allow additional genres and songs to be added without changing the frontend structure.
     \item The backend should separate controllers, repositories, and model classes.
 \end{itemize}
+
+
+\chapter{Design Rationale and System Architecture}
+
+\section{Design Goals}
+The system was designed around four goals: understandable navigation, separation of responsibilities, repeatable demonstrations, and future extensibility. Understandable navigation means that a user should be able to see where a genre sits in the hierarchy and then move from that overview to a concrete song list. Separation of responsibilities means that the database, REST endpoints, and visual interface should be replaceable without rewriting the entire application. Repeatability means that a new run should produce the same basic data rather than depend on an unknown previous database state. Extensibility means that the design should leave room for additional genres, multiple labels, external music data, and accessibility improvements.
+
+\section{Layered Architecture}
+The application follows a layered client-server architecture. The presentation layer contains the HTML, CSS, and JavaScript that the browser executes. The controller layer receives HTTP requests and returns HTML or JSON responses. The repository layer uses Spring Data JPA to communicate with the database. The model layer defines Genre, Song, and GenreTreeNode. The DataLoader component creates the initial records used by the demonstration.
+
+This architecture keeps the D3 visualization independent from the database implementation. The browser does not need to know whether a genre was loaded from H2, PostgreSQL, or another data source. It only needs the JSON shape returned by the tree endpoint. Likewise, the server does not need to know how the browser draws a node. This separation makes the project easier to test and provides a clear path for future changes.
+
+\section{Domain Model Decisions}
+Genre uses a self-referencing relationship. Each genre may have one parent and many children. Music is used as the root for the current demonstration. Broad categories and child genres are then connected through the parent field. The model also stores a description and origin year so that the details panel can provide context when a node is selected.
+
+Song uses a many-to-one relationship with Genre. A genre can have many songs, while a song has one assigned genre in the current design. Ranking is stored explicitly as an integer. This makes ordering deterministic, but it does not claim that the seed ranking is an objective popularity measurement. The report treats the ranking as curated demonstration data and identifies the need for a documented external source in future work.
+
+\section{API Design}
+The main API endpoints are shown below.
+
+\begin{center}
+\begin{tabular}{p{1.3in}p{2.0in}p{2.8in}}
+\toprule
+Method & Endpoint & Purpose \\
+\midrule
+GET & \texttt{/api/genres} & Return the flat genre list for the selector. \\
+GET & \texttt{/api/genres/tree} & Return the recursive tree used by D3.js. \\
+GET & \texttt{/api/genres/\{id\}} & Return one genre record. \\
+GET & \texttt{/api/genres/\{id\}/songs} & Return up to ten ranked songs. \\
+GET & \texttt{/api/songs} & Return all songs for administration or testing. \\
+POST and DELETE & Genre and song endpoints & Support future data maintenance. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The tree endpoint returns a GenreTreeNode rather than a raw JPA entity. This avoids circular JSON references and gives the frontend the nested structure required by d3.hierarchy. The song endpoint validates the selected genre and returns the records in ranking order. A missing genre produces a not-found response, while a browser request failure produces a visible error message.
+
+\section{Frontend Interaction}
+The page has two main areas: the tree container and the genre-details panel. The tree provides overview and navigation. The panel provides detail. When a user selects a node, JavaScript updates the selected name, description, and origin year, then requests the song list. The selector offers an alternate route to the same state. Search and ranking filters operate on the currently selected songs without issuing a new request for every keystroke.
+
+D3.js calculates node positions and draws links. The SVG is placed inside a scrollable container, and d3.zoom provides pan and zoom. Nodes are styled differently when selected. Keyboard activation was added so that Enter and Space can perform the same action as a mouse click. This is a useful improvement, but it is not a complete accessibility certification; focus visibility, screen-reader announcements, contrast, and responsive behavior still require testing.
+
+\section{Reproducibility}
+The corrected project uses Java 21, Spring Boot 3.5.7, Spring MVC, Spring Data JPA, Thymeleaf, H2, D3.js, and Maven. The in-memory H2 configuration recreates the seed data when the application starts. This is appropriate for a demonstration because it prevents a stale local database from hiding the expected genres or songs. A production version would use a persistent database, migrations, and a controlled data-update process.
 
 \chapter{Method}
 
@@ -204,6 +288,32 @@ When a genre node is clicked, its branch can be highlighted using the selected n
 \section{Search and Filtering}
 The song table maintains the songs for the selected genre in a JavaScript array. The search field filters by title or artist. The ranking dropdown filters by ranges such as ranks 1--3, 4--6, or 7--10. The filtered results are rendered into the table without requiring another database request.
 
+
+\chapter{Implementation Results}
+
+\section{Build and Configuration Corrections}
+The original project had several configuration problems. The Maven wrapper did not have executable permissions in the checked-out copy. The POM also used dependency names associated with a different Spring Boot release line. The corrected project uses the standard web and test starters and retains Java 21. These changes make the build configuration easier for a new reviewer to understand and reduce the risk of a dependency-resolution failure caused by an invalid artifact name.
+
+A complete dependency-backed Maven build depends on access to Maven Central and on the local Java and Maven environment. Static checks confirmed that the POM is valid XML, the wrapper has valid shell syntax, and the browser JavaScript is syntactically valid. Local execution should still run \texttt{./mvnw test} and \texttt{./mvnw spring-boot:run} so that the dependency environment is verified by the project owner.
+
+\section{Seeded Hierarchy}
+The DataLoader creates Music as the root. Broad categories include Blues, Folk and Americana, Classical, Jazz, Latin, Pop, Reggae, Rock, R\&B and Soul, and Hip-Hop. Child genres include examples such as Alternative Rock, Heavy Metal, Punk Rock, Bebop, Swing, House, Techno, Trance, Delta Blues, Traditional Folk, Baroque, Honky Tonk, Roots Reggae, Motown, Salsa, Dance Pop, East Coast Hip-Hop, West Coast Hip-Hop, and Trap.
+
+The seed data tests both broad and specific selections. Broad genres receive ranked examples that fill a ten-row table. Child genres receive smaller starter lists that demonstrate the relationship between a node and representative songs. The data is intentionally visible in the source code so that a reviewer can trace an item from DataLoader to the database, then to the API response, and finally to the rendered table.
+
+\section{Tree Rendering}
+The browser requests the recursive tree and converts it into a D3 hierarchy. The root descendants become SVG groups, and root links become SVG paths. d3.tree calculates the coordinates. A vertical link generator draws the parent-child lines. The tree is intentionally larger than the minimum viewport, so the container can scroll while the zoom behavior provides a second way to inspect crowded areas.
+
+The most important visual result is the connection between a selected node and the details panel. A user can identify a category in the overview, click it, and see the selected name and description below. The selected node receives a distinct visual class. The selector is synchronized with the click, which gives the interface two navigation paths without creating two different definitions of application state.
+
+\section{Song Display and Filtering}
+The selected genre triggers a request to \texttt{/api/genres/\{genreId\}/songs}. The response is limited to the top ten ranked records. The table displays ranking, title, artist, and release year. A loading row appears while the request is in progress. A failure produces an error row, and a filter with no matches produces an explicit no-results message.
+
+The search field performs a case-insensitive match over title and artist. The ranking control keeps all rankings or restricts the table to ranks 1--3, 4--6, or 7--10. The count message distinguishes the number of rows currently displayed from the number returned for the genre. These details help the user understand whether the table changed because the server returned new data or because a local filter changed the visible rows.
+
+\section{Testing Evidence}
+The project includes tests for application startup, the tree endpoint, and selected-genre song results. Manual testing should verify the root Music node, parent-child links, scrolling, zooming, direct node selection, selector selection, search, ranking ranges, error messages, and keyboard activation. A future user study should also record task completion, time on task, selection errors, confidence, and the participant's ability to explain a branch.
+
 \chapter{Testing and Evaluation}
 
 \section{Endpoint Testing}
@@ -232,13 +342,69 @@ The following interactions should be tested manually:
 \end{enumerate}
 
 \section{Limitations}
-The current ranking data is manually entered and does not update automatically. Each song belongs to one genre, even though real musical influences can involve several genres. The H2 database is intended for local development rather than production deployment. Audio playback is not included in the current version.
+The current ranking data is manually entered and does not update automatically. Each song belongs to one genre, even though multi-label research shows that genres are not mutually exclusive \cite{correa2010,oramas2017}. Genre labels can also be subjective and noisy \cite{kim2018}. Network studies show that genre relationships can depend on artists, time periods, regions, and social ties \cite{coscia2024,xu2025}. The H2 database is intended for local development rather than production deployment. Audio playback is not included in the current version.
+
+
+\chapter{Discussion and Future Work}
+
+\section{Interpretation of the Results}
+The implementation demonstrates that a curated genre hierarchy can support an overview-to-detail interaction. The data model preserves parent-child relationships, the API exposes the hierarchy in a browser-friendly shape, and the frontend uses the selected node to retrieve a focused song list. The application therefore connects a conceptual relationship to an observable user action.
+
+The result does not show that the family tree is better than a flat list for every task. A user who already knows a song may prefer search. A user learning about relationships may prefer a tree. A user exploring a large taxonomy may need a graph, filters, or multiple parents. The appropriate claim is narrower: the prototype provides a coherent and testable way to explore one selected taxonomy.
+
+\section{Limitations}
+The first limitation is taxonomy validity. The project's hierarchy is curated for demonstration and may place a genre under one parent even when the genre has several influences. The connecting line may be interpreted as historical causation even when the data only represents a convenient browsing relationship. The literature on ambiguous tags and multi-label classification makes this limitation important rather than incidental.
+
+The second limitation is ranking validity. The top-song lists use manually entered ranking values. They are suitable for testing table rendering and filters, but they do not establish universal popularity. A future version should identify a source, date, ranking rule, and update procedure.
+
+The third limitation is scale. The current dataset is small enough to inspect manually. A larger dataset may create label collisions, deeper hierarchies, longer responses, and slower rendering. FMA or another documented dataset could support a scalability experiment, but the project would need data cleaning and a clear taxonomy policy first.
+
+The fourth limitation is the absence of a completed user study. The current evidence verifies implementation behavior. It does not prove that users learn faster, understand musical history better, or prefer the tree to another interface. Those claims require participants, a controlled task protocol, and recorded results.
+
+\section{Threats to Validity}
+Participants' prior music knowledge could affect a usability evaluation. Experts may understand labels quickly, while beginners may not know the taxonomy. Task wording could also make the tree unnecessary if it names the target genre too directly. The study should record background knowledge and ensure that tasks require retrieval from the interface.
+
+Technical conditions could also affect results. Browser size, device input, CDN availability, and network delay can change the experience. Each test run should record the browser, operating system, screen size, dataset version, commit, and whether D3 was loaded successfully. This information allows later results to be compared honestly.
+
+\section{Future Work}
+The first future step is to document the taxonomy. Each edge should receive a source and a rationale. If a genre has multiple meaningful parents, the database could add a join table and the UI could show alternate relationships. A confidence label could distinguish historically documented relationships from approximate browsing groupings.
+
+The second step is to improve interaction. Candidate features include collapsible branches, branch highlighting, visible focus indicators, responsive layout, locally bundled D3 assets, and a panel explaining the selected taxonomy. Each feature should be tied to a user task or observed problem.
+
+The third step is to evaluate the design. A comparison between the tree and a flat list could measure completion rate, time on task, wrong selections, confidence, and explanations of parent-child relationships. The evaluation should not ask participants to agree with the musical ranking; it should ask them to retrieve information from the interface.
+
+The fourth step is to move toward richer data. A persistent database, migration system, external music metadata, multiple genre labels, and optional artist or collaboration networks could be added after the prototype's central interaction has been evaluated.
 
 \chapter{Conclusions}
 
 The Music Genre Family Tree demonstrates how a Java web application can combine relational data, REST services, and interactive visualization. The self-referencing genre entity supports parent-child relationships, while the nested tree response allows D3.js to display those relationships clearly. The song endpoints provide genre-specific rankings, and the frontend adds search and filtering features for easier exploration.
 
 The project provides a foundation for future extensions such as multiple genre influences, user accounts, editable rankings, richer visual styling, and a production database. Its current design keeps the system understandable while demonstrating the main principles of a full-stack web application. Future designs of this project would implement YouTube or Spotify APIs to include in-browser music playback so that users can discover music in the web application rather than having to go to a separate application.
+
+
+\appendix
+\chapter{Reproducibility and Review Checklist}
+
+\section{Repository Map}
+The application entry point is \texttt{src/main/java/com/example/genre\_tree/GenreTreeApplication.java}. The seed data is in \texttt{DataLoader.java}. The domain classes are \texttt{Genre.java}, \texttt{Song.java}, and \texttt{GenreTreeNode.java}. Controllers are stored in the controller package, repositories are stored in the repository package, and the browser interface is \texttt{src/main/resources/templates/index.html}.
+
+\section{Review Procedure}
+The following procedure provides a repeatable demonstration:
+
+\begin{enumerate}
+    \item Confirm that Java 21 is installed.
+    \item Run \texttt{./mvnw test}.
+    \item Run \texttt{./mvnw spring-boot:run}.
+    \item Open \texttt{http://localhost:8080}.
+    \item Confirm that Music and its child branches appear.
+    \item Select a parent genre and a child genre.
+    \item Confirm that the description, origin year, and songs change.
+    \item Test search, ranking filters, zooming, scrolling, and keyboard selection.
+    \item Record the commit, browser, screen size, dataset, and test result.
+\end{enumerate}
+
+\section{Suggested Evaluation Data}
+For every experiment, record the code commit, dataset size, browser, operating system, screen size, input device, task wording, completion status, time on task, selection errors, confidence rating, and participant explanation. This information connects a user claim to a reproducible software state and prevents later results from being separated from the conditions that produced them.
 
 \begin{thebibliography}{99}
 
@@ -273,9 +439,5 @@ S. Oramas, O. Nieto, F. Barbieri, and X. Serra, ``Multi-label Music Genre Classi
 J. Kim, M. Won, X. Serra, and C. C. S. Liem, ``Transfer Learning of Artist Group Factors to Musical Genre Classification,'' in \textit{WWW 2018 Companion}, 2018. \url{https://arxiv.org/abs/1805.02043}
 
 \end{thebibliography}
-
-
-\printReferences
-\printLudography
 
 \end{document}
